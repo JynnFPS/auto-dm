@@ -6,7 +6,9 @@ You need an Instagram account, a Facebook account and a Railway account. There's
 
 Railway runs it for you, day and night. Its trial is free for 30 days; after that, always-on is $5 a month.
 
-The server needs three things on Railway:
+[Open the one-click page](https://railway.com/new/template/myKILP), press **Configure**, type a password you choose next to `DASHBOARD_PASSWORD`, save it, then press **Deploy**. It sets up everything else by itself.
+
+If you set it up without that page, the server needs three things on Railway:
 
 - a variable called `DASHBOARD_PASSWORD`: the password you'll sign in with
 - a volume (storage) at `/data`, so nothing is lost when it updates

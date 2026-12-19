@@ -6,7 +6,7 @@ Someone comments on your Instagram post, and this sends them your link in a DM. 
 
 You need an Instagram account, a Facebook account and a Railway account. There's no code to write.
 
-1. Make your server with the one-click Railway page. Choose a password when it asks for `DASHBOARD_PASSWORD`.
+1. [Make your server on Railway](https://railway.com/new/template/myKILP). Press **Configure**, type a password you choose next to `DASHBOARD_PASSWORD`, save it, then press **Deploy**.
 2. Open your server's address and sign in with that password.
 3. Follow the five steps it shows. Each one is checked before you move on.
 
