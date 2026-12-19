@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set up your auto-DMs</title>
+<meta name="description" content="Connect your Instagram and turn on auto-DMs.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F3F5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0B0D">
+<style>
+  :root {
+    color-scheme: light dark;
+    --desk: light-dark(#F2F3F5, #0A0B0D); --sheet: light-dark(#FFFFFF, #101114); --well: light-dark(#F7F8F9, #16181C);
+    --ink: light-dark(#1B1C20, #EEF0F3); --ink-soft: light-dark(#3D4048, #C5C8CF); --graphite: light-dark(#62666F, #8F949E);
+    --rule: light-dark(#E6E8EC, rgba(255,255,255,.08)); --rule-strong: light-dark(#D5D8DE, rgba(255,255,255,.16));
+    --violet: light-dark(#5E6AD2, #7480F2); --violet-wash: light-dark(#EDEFFB, rgba(116,128,242,.18));
+    --good: light-dark(#2E7D5B, #5CC198); --fault: light-dark(#B8402F, #EB7F6E);
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { min-height: 100svh; background: var(--desk); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+  .wrap { width: min(660px, 100% - 40px); margin: 0 auto; padding: 64px 0 96px; }
+  .in-ugc .wrap { padding-top: 84px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -.026em; line-height: 1.15; text-wrap: balance; }
+  .lead { color: var(--ink-soft); margin: 8px 0 32px; max-width: 54ch; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+  a { color: var(--violet); text-underline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+
+  .steps { list-style: none; padding: 0; }
+  .step { border-top: 1px solid var(--rule); padding: 18px 0; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; }
+  .step { scroll-margin-top: 20px; } .in-ugc .step { scroll-margin-top: 60px; }
+  .step:last-child { border-bottom: 1px solid var(--rule); }
+  .mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--graphite); border: 1.5px solid var(--rule-strong); }
+  .step.now .mark { color: #fff; background: light-dark(#5E6AD2, #5965D6); border-color: transparent; }
+  .step.done .mark { color: var(--good); border-color: currentColor; }
+  .mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .head { min-height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .step:not(.now):not(.done) h2 { color: var(--graphite); font-weight: 500; }
+  .head .said { color: var(--graphite); font-size: 13px; text-align: right; }
+  .body { margin-top: 14px; }
+
+  .todo { list-style: none; padding: 0; counter-reset: t; display: grid; gap: 22px; }
+  .todo > li { counter-increment: t; display: grid; grid-template-columns: 22px minmax(0, 1fr); }
+  .todo > li::before { content: counter(t) "."; color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .todo b { font-weight: 600; }
+  .todo p + p, .todo p + .copyrow, .todo p + .go, .todo .go + p { margin-top: 8px; }
+  .soft { color: var(--graphite); font-size: 13px; }
+  .go { display: inline-flex; align-items: center; height: 34px; padding: 0 13px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .go:hover { background: var(--well); }
+
+  form { margin-top: 24px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin: 14px 0 6px; }
+  input[type=text], input[type=password], input[type=url] { width: 100%; height: 40px; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 7px; padding: 0 12px; }
+  input.code { font-family: var(--mono); font-size: 13px; font-feature-settings: "zero"; }
+  input:focus-visible { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-wash); }
+  button { font: inherit; cursor: pointer; white-space: nowrap; }
+  .main { height: 40px; padding: 0 18px; margin-top: 18px; font-weight: 500; color: #fff; background: light-dark(#5E6AD2, #5965D6); border: 0; border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; }
+  .main:hover { background: light-dark(#525DC4, #6571E0); }
+  .main:disabled { opacity: .5; cursor: default; }
+  .link { background: none; border: 0; padding: 0; color: var(--violet); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+  .err { color: var(--fault); margin-top: 12px; }
+  .err:empty { display: none; }
+
+  .copyrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid var(--rule-strong); border-radius: 7px; background: var(--sheet); }
+  .copyrow + .copyrow { margin-top: 8px; }
+  .copyrow span { padding: 7px 12px; min-width: 0; }
+  .copyrow small { display: block; font-size: 13px; color: var(--graphite); }
+  .copyrow code { font: 13px/1.4 var(--mono); font-feature-settings: "zero"; }
+  .copyrow button { height: 30px; margin-right: 8px; padding: 0 11px; min-width: 68px; border-radius: 6px; border: 1px solid var(--rule-strong); background: var(--well); color: var(--ink); font-size: 13px; font-weight: 500; }
+
+  .watch { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+  .watch li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--graphite); }
+  .watch li.ok { color: var(--ink); }
+  .watch i { width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--rule-strong); }
+  .watch li.wait i { border-top-color: var(--violet); animation: turn 1s linear infinite; }
+  .watch li.ok i { border: 0; background: var(--good); -webkit-mask: var(--tick) center/contain no-repeat; mask: var(--tick) center/contain no-repeat; }
+  .watch li.bad { color: var(--fault); } .watch li.bad i { border-color: currentColor; }
+  :root { --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3.2L13 5'/%3E%3C/svg%3E"); }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .watch li.wait i { animation: none; } }
+
+  details { margin-top: 20px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+  details ul { padding-left: 18px; margin-top: 10px; display: grid; gap: 6px; color: var(--ink-soft); }
+  .choices { display: grid; gap: 6px; margin-top: 16px; }
+  .choices button { text-align: left; height: 40px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); }
+  .notice { border-left: 3px solid var(--fault); padding: 2px 0 2px 14px; margin: 0 0 28px; color: var(--ink-soft); }
+  .finish .main { margin-top: 20px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { .wrap { padding-top: 36px; } .head .said { display: none; } .step { column-gap: 10px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="finish" class="finish" hidden>
+    <h1>Your auto-DMs are on</h1>
+    <p class="lead" id="finishText"></p>
+    <a class="main" href="/dashboard/?view=automations">Edit my replies</a>
+  </div>
+  <div id="intro">
+    <h1>Set up your auto-DMs</h1>
+    <p class="lead">When someone comments on your post, they get your link in a DM. You connect it to Instagram once, through a free Meta developer app. Each step is checked here before you move on, and you can leave and come back any time.</p>
+  </div>
+  <div id="storage" class="notice" role="alert" hidden><b>Your server has no storage attached.</b> Everything you enter would be lost the next time it updates. On Railway, right-click your server's box, choose <b>Attach Volume</b>, and type <code>/data</code> as the mount path. Then reload this page.</div>
+
+  <ol class="steps" id="steps">
+    <li class="step" data-step="app">
+      <span class="mark">1</span>
+      <div><div class="head"><h2>Make your Meta app</h2><span class="said" id="saidApp"></span></div>
+      <div class="body" hidden>
+        <ol class="todo">
+          <li><div><p><b>Make your Instagram a professional account.</b> In the Instagram app: Settings → Account type and tools → Switch to professional account. Skip this if it already is one. Keep the account public.</p></div></li>
+          <li><div><p><b>Create an app on Meta.</b> Sign in with your Facebook account. The first time, Meta asks you to register as a developer.</p>
+            <a class="go" href="https://developers.facebook.com/apps/creation/" target="_blank" rel="noopener">Open Meta's app page</a>
+            <p>Give it any name, like “My auto DM”. For the use case, pick <b>Manage messaging &amp; content on Instagram</b> (it's under Business messaging). Click Next until it's created. If it asks for a business portfolio and you don't have one, choose not to connect one yet.</p></div></li>
+          <li><div><p><b>Copy two things from the app.</b> In your new app's menu, open <b>App settings → Basic</b>. The App ID is at the top. Press <b>Show</b> next to App secret; Meta asks for your Facebook password.</p></div></li>
+        </ol>
+        <form id="appForm" novalidate>
+          <label for="appId">App ID</label>
+          <input class="code" id="appId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+          <label for="appSecret">App secret</label>
+          <input class="code" id="appSecret" type="password" autocomplete="off" spellcheck="false">
+          <p class="err" role="alert"></p>
+          <button class="main">Check and continue</button>
+          <p class="soft" style="margin-top:12px">These are kept on your own server, and only used to talk to Meta.</p>
+        </form>
+      </div></div>
+    </li>
+
+    <li class="step" data-step="account">
+      <span class="mark">2</span>
+      <div><div class="head"><h2>Connect your Instagram</h2><span class="said" id="saidAccount"></span></div>
+      <div class="body" hidden>
+        <ol class="todo">
+          <li><div><p><b>Add your Instagram to the app.</b> Press <b>Add People</b>, choose <b>Instagram Tester</b>, type your Instagram username, pick it and press Add.</p>
+            <a class="go" data-app="roles/roles/" target="_blank" rel="noopener">Open App roles</a></div></li>
+          <li><div><p><b>Accept the invite on Instagram.</b> Signed in as that account, open <b>Tester invites</b> and press Accept.</p>
+            <a class="go" href="https://www.instagram.com/accounts/manage_access/" target="_blank" rel="noopener">Open Instagram invites</a>
+            <p class="soft">On your phone it's Settings → Website permissions → Apps and websites → Tester invites.</p></div></li>
+          <li><div><p><b>Allow view counts.</b> Open <b>Permissions and features</b>, find <code>instagram_manage_insights</code> and press Add. This is how UGC Ledger sees your views.</p>
+            <a class="go" data-app="use_cases/customize/?use_case_enum=INSTAGRAM_BUSINESS" target="_blank" rel="noopener">Open permissions</a></div></li>
+          <li><div><p><b>Set up the login.</b> On the next page, under <b>1. Configure your app</b>: if it asks for a business portfolio, create one with your name (choose Verify later). Then press <b>Create new configuration</b> and create it. If it lets you edit the permissions, tick <code>instagram_manage_insights</code>.</p>
+            <a class="go" data-app="use_cases/customize/Unified-Login-API-Setup/?use_case_enum=INSTAGRAM_BUSINESS" target="_blank" rel="noopener">Open Instagram setup</a></div></li>
+          <li><div><p><b>Copy your token.</b> On the same page, open <b>2. Generate access tokens</b>. Press <b>Generate token</b> next to your account (press Add account first if it isn't listed). Sign in, allow everything it asks, then copy the long code it shows. Meta shows it only once.</p></div></li>
+        </ol>
+        <form id="accountForm" novalidate>
+          <label for="token">Access token</label>
+          <input class="code" id="token" type="password" autocomplete="off" spellcheck="false">
+          <div id="idField" hidden><label for="igId">Instagram account ID</label><input class="code" id="igId" type="text" inputmode="numeric" autocomplete="off"></div>
+          <p class="err" role="alert"></p>
+          <div class="choices" id="choices" hidden></div>
+          <button class="main">Connect Instagram</button>
+        </form>
+      </div></div>
+    </li>
+
+    <li class="step" data-step="webhook">
+      <span class="mark">3</span>
+      <div><div class="head"><h2>Let Meta tell you about comments</h2><span class="said" id="saidWebhook"></span></div>
+      <div class="body" hidden>
+        <ol class="todo">
+          <li><div><p><b>Open your app's Instagram setup</b> and go to <b>3. Configure webhooks</b>.</p>
+            <a class="go" data-app="use_cases/customize/Unified-Login-API-Setup/?use_case_enum=INSTAGRAM_BUSINESS" target="_blank" rel="noopener">Open Instagram setup</a></div></li>
+          <li><div><p><b>Paste these two in</b>, then press <b>Verify and save</b>.</p>
+            <div class="copyrow"><span><small>Callback URL</small><code id="hookUrl"></code></span><button type="button" data-copy="hookUrl">Copy</button></div>
+            <div class="copyrow"><span><small>Verify token</small><code id="hookToken"></code></span><button type="button" data-copy="hookToken">Copy</button></div></div></li>
+          <li><div><p><b>Turn on three switches</b> in the list that appears: <b>comments</b>, <b>messages</b> and <b>mentions</b>.</p></div></li>
+        </ol>
+        <ul class="watch"><li id="hookWatch"><i></i><span></span></li></ul>
+        <form id="hookForm"><p class="err" role="alert"></p><button class="main" disabled>All three are on</button></form>
+      </div></div>
+    </li>
+
+    <li class="step" data-step="link">
+      <span class="mark">4</span>
+      <div><div class="head"><h2>Add your link</h2><span class="said" id="saidLink"></span></div>
+      <div class="body" hidden>
+        <p>This is what people get in the DM. You can change it, the wording and the keywords later.</p>
+        <form id="linkForm" novalidate style="margin-top:0">
+          <label for="link">Your link</label>
+          <input id="link" type="url" placeholder="https://" autocomplete="off" spellcheck="false">
+          <p class="err" role="alert"></p>
+          <button class="main">Save link</button>
+        </form>
+      </div></div>
+    </li>
+
+    <li class="step" data-step="test">
+      <span class="mark">5</span>
+      <div><div class="head"><h2>Try it</h2></div>
+      <div class="body" hidden>
+        <p>From a <b>different</b> Instagram account, comment <b id="word">link</b> on one of <b id="who">your</b> posts. Your own comments are ignored on purpose.</p>
+        <ul class="watch" aria-live="polite"><li id="gotComment"><i></i><span></span></li><li id="sentDm"><i></i><span></span></li></ul>
+        <details id="help"><summary>Nothing happening?</summary><ul>
+          <li>Give it a minute, and check the comment came from another account.</li>
+          <li>Your Instagram has to be public.</li>
+          <li>The comment must include one of your keywords: <span id="words"></span>.</li>
+          <li><button class="link" type="button" id="byHand">Check the Meta switches by hand</button>. Comments, messages and mentions must all be on.</li>
+        </ul></details>
+        <p style="margin-top:20px"><button class="link" type="button" id="skip">Finish without testing</button></p>
+      </div></div>
+    </li>
+  </ol>
+</main>
+<script>
+  const $ = id => document.getElementById(id), ORDER = ['app', 'account', 'webhook', 'link', 'test'];
+  let state = null, peek = '', openedTest = Date.now();
+
+  const send = async (path, method, body) => {
+    let r;
+    try { r = await fetch(`/api/setup${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); }
+    catch { throw { error: "Can't reach your server. Check your internet and try again." }; }
+    if (r.status === 401) { location.href = '/login'; throw { error: '' }; }
+    const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
+    if (!r.ok) throw { error: 'Something went wrong. Try again.', ...data };
+    return data;
+  };
+  const watch = (el, kind, text) => { el.className = kind; const s = el.querySelector('span'); if (s.textContent !== text) s.textContent = text; };
+  const ago = at => Date.now() - at < 10 * 60e3;
+
+  function draw() {
+    const s = state, at = s.step === 'done' ? ORDER.length : ORDER.indexOf(s.step), show = peek || s.step;
+    $('finish').hidden = s.step !== 'done' || !!peek;
+    $('intro').hidden = s.step === 'done' && !peek;
+    $('steps').hidden = s.step === 'done' && !peek;
+    $('storage').hidden = s.storage;
+    document.querySelectorAll('.step').forEach((li, i) => {
+      const done = i < at, now = li.dataset.step === show;
+      li.classList.toggle('done', done && !now); li.classList.toggle('now', now);
+      li.querySelector('.body').hidden = !now;
+      const mark = li.querySelector('.mark'), want = done && !now ? 'y' : String(i + 1);
+      if (mark.dataset.v !== want) { mark.dataset.v = want; mark.innerHTML = want === 'y' ? '<svg viewBox="0 0 16 16" role="img" aria-label="Done"><path d="m3.5 8.5 3 3 6-7"/></svg>' : want; }
+      if (now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    const acc = s.accounts[0], name = acc ? `@${acc.username || acc.id}` : '';
+    $('saidApp').textContent = s.app.name && at > 0 ? s.app.name : '';
+    $('saidAccount').textContent = name;
+    $('saidWebhook').textContent = at > 2 ? (s.webhook.auto ? 'Done for you' : 'On') : '';
+    $('saidLink').textContent = at > 3 ? s.link.replace(/^https?:\/\//, '').slice(0, 34) : '';
+    document.querySelectorAll('[data-app]').forEach(a => { a.href = s.app.id ? `https://developers.facebook.com/apps/${s.app.id}/${a.dataset.app}` : 'https://developers.facebook.com/apps/'; });
+    $('hookUrl').textContent = s.webhook.url; $('hookToken').textContent = s.webhook.token;
+    const w = s.webhook;
+    if (!s.https) watch($('hookWatch'), 'bad', 'Meta needs a public https address, and this server is on this computer only.');
+    else if (w.verified) watch($('hookWatch'), 'ok', 'Meta reached your server.');
+    else if (w.wrongToken && ago(w.wrongToken)) watch($('hookWatch'), 'bad', "Meta reached your server, but the verify token didn't match. Copy it again from here.");
+    else watch($('hookWatch'), 'wait', 'Waiting for you to press Verify and save on Meta…');
+    $('hookForm').querySelector('.main').disabled = !w.verified;
+
+    const word = s.keywords.find(k => /^[a-z]+$/i.test(k)) || s.keywords[0] || 'link';
+    $('word').textContent = word; $('words').textContent = s.keywords.join(', '); $('who').textContent = acc ? `${name}'s` : 'your';
+    if (s.test) {
+      const c = s.test.comment, dm = s.test.dm;
+      if (c) watch($('gotComment'), 'ok', `@${c.username} commented “${String(c.text).slice(0, 60)}”`);
+      else if (w.badSignature && ago(w.badSignature)) watch($('gotComment'), 'bad', "Meta reached your server, but the App secret doesn't match. Copy it again in step 1.");
+      else if (w.otherAccount && ago(w.otherAccount)) watch($('gotComment'), 'bad', "A comment came in for a different Instagram account. Connect that one in step 2, or comment on this one's post.");
+      else watch($('gotComment'), 'wait', 'Waiting for your comment…');
+      if (dm) watch($('sentDm'), 'ok', 'DM sent. Check the other account.');
+      else if (s.test.failed) watch($('sentDm'), 'bad', `Instagram refused the DM: ${s.test.failed}`);
+      else watch($('sentDm'), c ? 'wait' : '', c ? 'Sending the DM…' : 'The DM goes out');
+      if (show === 'test' && !c && Date.now() - openedTest > 90e3) $('help').open = true;
+    }
+    if (s.step === 'done') $('finishText').textContent = `${name || 'Your account'} now replies to comments by itself, day and night. If you use UGC Ledger, go back to it and press Connect on Instagram in a campaign: your views come in with no extra sign-in.`;
+  }
+  async function load() {
+    try {
+      const before = state && state.step;
+      state = await send('', 'GET');
+      if (state.setByHand) { location.replace('/dashboard/'); return; }
+      if (before && before !== state.step) { peek = ''; if (state.step === 'test') openedTest = Date.now(); }
+      draw();
+    } catch { /* the next look may get through */ }
+  }
+  // While Meta or a test comment can change something, look every 3 seconds.
+  setInterval(() => { if (!document.hidden && state && ['webhook', 'test'].includes(peek || state.step)) load(); }, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+  // One button press: say it's working, show the problem next to the field, move on when it's fine.
+  function onSubmit(form, busy, run) {
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = form.querySelector('.main'), err = form.querySelector('.err'), label = b.textContent;
+      err.textContent = ''; b.disabled = true; b.textContent = busy;
+      try { await run(); peek = ''; await load(); const h = document.querySelector('.step.now'); if (h) h.scrollIntoView({ block: 'start' }); else scrollTo(0, 0); }
+      catch (x) { err.textContent = x.error || ''; if (x.after) x.after(); }
+      finally { b.textContent = label; b.disabled = false; if (state) draw(); }
+    });
+  }
+  onSubmit($('appForm'), 'Checking with Meta…', async () => {
+    try { await send('/app', 'PUT', { id: $('appId').value, secret: $('appSecret').value }); $('appSecret').value = ''; }
+    catch (x) { throw { ...x, after: () => $(x.field === 'id' ? 'appId' : 'appSecret').focus() }; }
+  });
+  async function connect(igId) {
+    const r = await send('/account', 'POST', { token: $('token').value, igId });
+    if (r.choose) {
+      $('choices').hidden = false;
+      $('choices').replaceChildren(...r.choose.map(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `@${a.username || a.id}`; b.onclick = () => { $('igId').value = a.id; $('accountForm').requestSubmit(); }; return b; }));
+      throw { error: 'Your token opens more than one account. Which one should reply to comments?' };
+    }
+    $('token').value = ''; $('igId').value = ''; $('choices').hidden = true;
+  }
+  onSubmit($('accountForm'), 'Connecting…', async () => {
+    try { await connect($('igId').value.trim()); }
+    catch (x) { throw { ...x, after: () => { if (x.needId) { $('idField').hidden = false; $('igId').focus(); } } }; }
+  });
+  onSubmit($('hookForm'), 'Checking…', () => send('/webhook/done', 'POST'));
+  onSubmit($('linkForm'), 'Saving…', () => {
+    let v = $('link').value.trim(); if (v && !/^https?:\/\//i.test(v)) v = `https://${v}`;
+    return send('/link', 'PUT', { link: v });
+  });
+  $('skip').onclick = async () => { await send('/finish', 'POST').catch(() => {}); load(); };
+  $('byHand').onclick = () => { peek = 'webhook'; draw(); document.querySelector('.step.now').scrollIntoView({ block: 'start' }); };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const text = $(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(text); } catch { const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+    b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  }));
+  load();
+</script>
+</body>
+</html>

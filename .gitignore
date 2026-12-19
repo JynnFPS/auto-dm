@@ -1,0 +1,13 @@
+node_modules/
+
+# Secrets and people's data never belong in the repo
+.env
+.env.*
+!.env.example
+token.json
+*.db
+*.db-*
+*.sqlite
+seed/
+
+.DS_Store

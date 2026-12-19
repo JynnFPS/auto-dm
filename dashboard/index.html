@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto DM</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F3F5">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0B0D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Auto DM">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-mark" src="/icons/icon-192.png" alt="">
+      <span>Auto DM</span>
+    </div>
+
+    <div class="account">
+      <p class="micro-label" id="account-label">Account</p>
+      <div class="picker" id="account-picker">
+        <button id="account-button" class="picker-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="account-menu" aria-labelledby="account-label account-current">
+          <span class="avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="picker-current" id="account-current">No account</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg>
+        </button>
+        <div class="picker-menu" id="account-menu" hidden>
+          <ul id="account-list" class="picker-list" role="listbox" tabindex="-1" aria-labelledby="account-label"></ul>
+          <button id="add-account-link" class="picker-add" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            Add account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link active" href="#" data-view="overview">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5V10M8.5 16.5V4M13.5 16.5v-8M18 16.5H2"/></svg>
+        Overview
+      </a>
+      <a class="nav-link" href="#" data-view="automations">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h8M4 10h12M4 14.5h6"/><circle cx="15" cy="5.5" r="1.6"/><circle cx="13" cy="14.5" r="1.6"/></svg>
+        Automations
+      </a>
+      <a class="nav-link" href="#" data-view="leads">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 17c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5"/></svg>
+        Leads
+      </a>
+      <a class="nav-link" href="#" data-view="activity">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg>
+        Activity
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>Live, answering comments</span>
+    </div>
+  </aside>
+
+  <main class="sheet">
+
+    <!-- Overview -->
+    <section id="view-overview" class="view active" aria-labelledby="h-overview">
+      <header class="page-head">
+        <div>
+          <h1 id="h-overview">Overview</h1>
+          <p class="page-sub">How your auto-DMs are doing.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Date range">
+          <button class="seg-btn active" data-range="7" type="button">7 days</button>
+          <button class="seg-btn" data-range="14" type="button">14 days</button>
+          <button class="seg-btn" data-range="30" type="button">30 days</button>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <dl class="metrics">
+          <div class="metric metric-lead">
+            <dt>DMs sent</dt>
+            <dd class="metric-value" id="stat-dms-sent">–</dd>
+            <dd class="metric-note" id="stat-dms-today">–</dd>
+          </div>
+          <div class="metric">
+            <dt>Followers</dt>
+            <dd class="metric-value" id="stat-followers">–</dd>
+            <dd class="metric-note" id="stat-followers-change">–</dd>
+          </div>
+          <div class="metric">
+            <dt>Comments seen</dt>
+            <dd class="metric-value" id="stat-comments">–</dd>
+            <dd class="metric-note" id="stat-comments-today">–</dd>
+          </div>
+          <div class="metric">
+            <dt>People reached</dt>
+            <dd class="metric-value" id="stat-total-leads">–</dd>
+            <dd class="metric-note" id="stat-leads-week">–</dd>
+          </div>
+        </dl>
+
+        <div class="panels">
+          <section class="panel panel-full">
+            <header class="panel-head">
+              <h2>Conversion</h2>
+              <span class="panel-meta" id="flow-meta"></span>
+            </header>
+            <p class="flow-headline" id="flow-headline"></p>
+            <div class="flow" id="flow"></div>
+          </section>
+
+          <section class="panel panel-wide">
+            <header class="panel-head">
+              <h2>Comments and DMs</h2>
+              <div class="legend" aria-hidden="true">
+                <span><i class="key key-dm"></i>DMs sent</span>
+                <span><i class="key key-comment"></i>Comments</span>
+              </div>
+            </header>
+            <div class="chart-box"><canvas id="chart-activity" aria-label="Comments and DMs per day" role="img"></canvas></div>
+          </section>
+          <section class="panel">
+            <header class="panel-head">
+              <h2>Follow first</h2>
+              <span class="panel-meta range-label"></span>
+            </header>
+            <div id="funnel" class="funnel"></div>
+          </section>
+
+          <section class="panel panel-full">
+            <header class="panel-head">
+              <h2>Top posts</h2>
+              <span class="panel-meta" id="posts-meta"></span>
+            </header>
+            <div id="top-posts"></div>
+          </section>
+
+          <section class="panel panel-wide">
+            <header class="panel-head">
+              <h2>Latest</h2>
+              <a href="#" class="panel-link" data-goto="activity">All activity</a>
+            </header>
+            <div id="recent-events" class="ledger ledger-compact"></div>
+          </section>
+          <div class="panel-stack">
+            <section class="panel">
+              <header class="panel-head">
+                <h2>Busiest hours</h2>
+                <span class="panel-meta">Last 7 days</span>
+              </header>
+              <div class="chart-box chart-box-short"><canvas id="chart-hours" aria-label="Activity by hour of day" role="img"></canvas></div>
+            </section>
+            <section class="panel">
+              <header class="panel-head">
+                <h2>What got DMs</h2>
+                <span class="panel-meta">By rule</span>
+              </header>
+              <div id="keywords-list" class="bars"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Automations -->
+    <section id="view-automations" class="view" aria-labelledby="h-automations">
+      <header class="page-head page-head-sticky">
+        <div>
+          <h1 id="h-automations">Automations</h1>
+          <p class="page-sub">What happens when someone comments on your posts.</p>
+        </div>
+        <div class="save-bar">
+          <span id="save-status" class="save-status" role="status"></span>
+          <button id="save-btn" class="btn btn-primary" type="button">Save changes</button>
+        </div>
+      </header>
+
+      <div class="page-body automations-layout">
+        <ol class="path">
+
+          <li class="step">
+            <div class="step-meta">
+              <h2>Your link</h2>
+              <p class="hint">The page you're giving away. Put <code>{link}</code> in any message and it goes there.</p>
+            </div>
+            <div class="step-body">
+              <label class="field-label" for="cfg-link">Link</label>
+              <input id="cfg-link" class="input" type="url" placeholder="https://your-study-guide.com">
+              <div class="toggle-row">
+                <label class="switch"><input id="cfg-linkbtn-enabled" type="checkbox"><span></span></label>
+                <div class="grow">
+                  <label for="cfg-linkbtn-enabled" class="toggle-title">Send it as a button</label>
+                  <p class="hint">A tappable button inside the DM instead of a long web address.</p>
+                </div>
+                <input id="cfg-linkbtn-text" class="input input-short" maxlength="20" aria-label="Link button text">
+              </div>
+              <div class="toggle-row">
+                <label class="switch"><input id="cfg-track-enabled" type="checkbox"><span></span></label>
+                <div class="grow">
+                  <label for="cfg-track-enabled" class="toggle-title">Count link taps</label>
+                  <p class="hint" id="track-hint">Each DM gets its own short link through this server, so you can see who tapped it. If the server is off, those links won't open.</p>
+                </div>
+              </div>
+              <div class="toggle-row" id="reminder-row">
+                <label class="switch"><input id="cfg-remind-enabled" type="checkbox"><span></span></label>
+                <div class="grow">
+                  <label for="cfg-remind-enabled" class="toggle-title">Remind people who didn't tap</label>
+                  <p class="hint" id="remind-hint">A second DM with the same link, only to people who haven't tapped it. Instagram only allows it within 24 hours of their last message to you, so it reaches people who tapped a button or replied, like everyone who goes through "follow first".</p>
+                </div>
+              </div>
+              <div class="remind-fields" id="remind-fields">
+                <div class="remind-when">
+                  <span class="field-label" id="remind-delay-label">Send it this long after the link</span>
+                  <div class="segmented" id="cfg-remind-delay" role="radiogroup" aria-labelledby="remind-delay-label">
+                    <button type="button" class="seg-btn" role="radio" data-hours="1">1 hr</button>
+                    <button type="button" class="seg-btn" role="radio" data-hours="3">3 hr</button>
+                    <button type="button" class="seg-btn" role="radio" data-hours="6">6 hr</button>
+                    <button type="button" class="seg-btn" role="radio" data-hours="12">12 hr</button>
+                    <button type="button" class="seg-btn" role="radio" data-hours="20">20 hr</button>
+                  </div>
+                </div>
+                <label class="field-label" for="cfg-remind-message">Reminder message</label>
+                <textarea id="cfg-remind-message" class="input" rows="2"></textarea>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-meta">
+              <h2>Who gets a DM</h2>
+              <p class="hint">A comment with any of a rule's words gets that rule's message. Rules are checked top to bottom, and each person gets one DM a day at most.</p>
+            </div>
+            <div class="step-body">
+              <div id="rules-list" class="rules-list"></div>
+              <button id="add-rule" class="btn btn-ghost add-rule" type="button">Add rule</button>
+
+              <div class="toggle-row toggle-row-block">
+                <label class="switch"><input id="cfg-all-enabled" type="checkbox"><span></span></label>
+                <div class="grow">
+                  <label for="cfg-all-enabled" class="toggle-title">Everyone else who comments</label>
+                  <p class="hint">Comments without a keyword get this. Leave it off to ignore them.</p>
+                </div>
+              </div>
+              <textarea id="cfg-all-message" class="input toggled" rows="2" aria-label="Message for every other comment"></textarea>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-meta">
+              <h2>Ask them to follow first</h2>
+              <p class="hint">They get a button instead of the link. Tapping it checks that they follow you, and only then sends the link. <code>{account}</code> becomes your @username.</p>
+              <label class="switch switch-meta"><input id="cfg-follow-enabled" type="checkbox" aria-label="Ask them to follow first"><span></span></label>
+            </div>
+            <div class="step-body toggled">
+              <label class="field-label" for="cfg-follow-ask">First message</label>
+              <textarea id="cfg-follow-ask" class="input" rows="2"></textarea>
+              <label class="field-label" for="cfg-follow-button">Button</label>
+              <input id="cfg-follow-button" class="input input-short" maxlength="20">
+              <label class="field-label" for="cfg-follow-nudge">If they tap it but aren't following yet</label>
+              <textarea id="cfg-follow-nudge" class="input" rows="2"></textarea>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-meta">
+              <h2>Reply under their comment</h2>
+              <p class="hint">A public reply, so others see you answer. One per line; a random one is used each time.</p>
+              <label class="switch switch-meta"><input id="cfg-public-enabled" type="checkbox" aria-label="Reply under their comment"><span></span></label>
+            </div>
+            <div class="step-body toggled">
+              <label class="field-label" for="cfg-public-messages">Replies</label>
+              <textarea id="cfg-public-messages" class="input" rows="4"></textarea>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-meta">
+              <h2>Story mentions</h2>
+              <p class="hint">A DM for anyone who tags you in their story.</p>
+              <label class="switch switch-meta"><input id="cfg-story-enabled" type="checkbox" aria-label="Story mentions"><span></span></label>
+            </div>
+            <div class="step-body toggled">
+              <label class="field-label" for="cfg-story-message">Message</label>
+              <textarea id="cfg-story-message" class="input" rows="2"></textarea>
+            </div>
+          </li>
+        </ol>
+
+        <aside class="preview" aria-label="Preview of what a commenter sees">
+          <p class="micro-label">Preview</p>
+          <div class="device">
+            <span class="device-btn device-btn-action" aria-hidden="true"></span>
+            <span class="device-btn device-btn-vol-up" aria-hidden="true"></span>
+            <span class="device-btn device-btn-vol-down" aria-hidden="true"></span>
+            <span class="device-btn device-btn-power" aria-hidden="true"></span>
+            <div class="screen">
+              <div class="status-bar" aria-hidden="true">
+                <span class="status-time">9:41</span>
+                <span class="island"></span>
+                <span class="status-icons">
+                  <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                  <svg viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.8 5.8 2.2l1.2-1.3C13.1 1.8 10.6.8 8 .8S2.9 1.8 1 3.5l1.2 1.3C3.8 3.4 5.8 2.6 8 2.6Zm0 3.6c1.2 0 2.3.4 3.2 1.2l1.2-1.3C11.2 5 9.7 4.4 8 4.4s-3.2.6-4.4 1.7l1.2 1.3c.9-.8 2-1.2 3.2-1.2Zm0 3.5c.4 0 .8.2 1.1.4L8 11.2 6.9 10.1c.3-.2.7-.4 1.1-.4Z"/></svg>
+                  <span class="battery"><span></span></span>
+                </span>
+              </div>
+
+              <div class="app-bar">
+                <svg class="app-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+                <span class="ig-avatar ig-avatar-you"></span>
+                <div class="app-title">
+                  <b class="pv-you"></b>
+                  <span>Business chat</span>
+                </div>
+              </div>
+
+              <div class="screen-body">
+                <div class="post-context">
+                  <p class="context-label">Replied to a comment on your post</p>
+                  <div class="ig-comment">
+                    <span class="ig-avatar"></span>
+                    <p><b>someone</b> <span id="pv-comment"></span></p>
+                  </div>
+                  <div id="pv-public" class="ig-comment ig-reply">
+                    <span class="ig-avatar ig-avatar-you"></span>
+                    <p><b class="pv-you"></b> <span id="pv-public-text"></span></p>
+                  </div>
+                </div>
+                <div id="pv-thread" class="thread"></div>
+              </div>
+
+              <div class="composer" aria-hidden="true">
+                <span class="composer-field">Message…</span>
+              </div>
+              <span class="home-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p id="pv-note" class="preview-note"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Add account -->
+    <section id="view-add-account" class="view" aria-labelledby="h-add">
+      <header class="page-head">
+        <div>
+          <h1 id="h-add">Add account</h1>
+          <p class="page-sub">Connect another Instagram account. It gets its own link, rules and leads.</p>
+        </div>
+      </header>
+      <div class="page-body narrow">
+        <ol class="howto">
+          <li>In Meta, open <b>App roles → Roles → Add People</b>, choose <b>Instagram Tester</b> and add the account.</li>
+          <li>On that Instagram account, accept the invite in <b>Settings → Website permissions → Apps and websites → Tester invites</b>.</li>
+          <li>In Meta, open <b>Use cases → Instagram API → API setup with Unified login</b> and click <b>Generate token</b> next to the account.</li>
+        </ol>
+        <form id="add-account-form" class="form-stack">
+          <div id="new-ig-field" hidden>
+            <label class="field-label" for="new-ig-id">Instagram account ID</label>
+            <input id="new-ig-id" class="input mono" inputmode="numeric" placeholder="17841400000000000">
+            <p class="hint">The number under the username on Meta's setup page.</p>
+          </div>
+          <div>
+            <label class="field-label" for="new-token">Access token</label>
+            <textarea id="new-token" class="input mono" rows="3" placeholder="EAA…" autocomplete="off" spellcheck="false"></textarea>
+          </div>
+          <div class="form-actions">
+            <span id="add-status" class="save-status" role="status"></span>
+            <button class="btn btn-primary" type="submit">Add account</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Leads -->
+    <section id="view-leads" class="view" aria-labelledby="h-leads">
+      <header class="page-head">
+        <div>
+          <h1 id="h-leads">Leads</h1>
+          <p class="page-sub">Everyone who commented or messaged.</p>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>
+          <input type="search" id="lead-search" placeholder="Search username or email" aria-label="Search leads">
+        </label>
+      </header>
+      <div class="page-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Came from</th>
+              <th class="num">Interactions</th>
+              <th>First seen</th>
+              <th>Last active</th>
+            </tr>
+          </thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+        <p id="leads-empty" class="empty" hidden>No leads yet. People show up here once they comment or message.</p>
+      </div>
+    </section>
+
+    <!-- Activity -->
+    <section id="view-activity" class="view" aria-labelledby="h-activity">
+      <header class="page-head">
+        <div>
+          <h1 id="h-activity">Activity</h1>
+          <p class="page-sub">Every comment and DM, newest first.</p>
+        </div>
+      </header>
+      <div class="page-body">
+        <div id="activity-log" class="ledger"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

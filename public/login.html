@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Auto DM</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F4F1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171716">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auto DM">
+<style>
+  :root {
+    color-scheme: light dark;
+    --desk: light-dark(#F2F3F5, #0A0B0D);
+    --sheet: light-dark(#FFFFFF, #101114);
+    --well: light-dark(#F7F8F9, #131418);
+    --ink: light-dark(#1B1C20, #EEF0F3);
+    --ink-soft: light-dark(#3D4048, #C5C8CF);
+    --graphite: light-dark(#6B6F79, #8A8F99);
+    --rule: light-dark(#ECEDF0, rgba(255,255,255,.06));
+    --rule-strong: light-dark(#DEE0E5, rgba(255,255,255,.1));
+    --violet: light-dark(#5E6AD2, #7480F2);
+    --violet-wash: light-dark(#EDEFFB, rgba(116,128,242,.15));
+    --fault: light-dark(#CF4F3E, #EB6F5C);
+    --on-ink: light-dark(#FFFFFF, #0A0B0D);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--desk); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  form { width: 100%; max-width: 340px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; margin-bottom: 40px; }
+  .brand img { width: 26px; height: 26px; border-radius: 6px; }
+  h1 { font-size: 24px; letter-spacing: -.024em; font-weight: 600; }
+  p { color: var(--graphite); margin: 4px 0 28px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
+  input { width: 100%; height: 38px; font: inherit; color: var(--ink); background: var(--well); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 0 11px; }
+  input:focus { outline: none; border-color: var(--violet); background: var(--sheet); box-shadow: 0 0 0 3px var(--violet-wash); }
+  button { width: 100%; margin-top: 14px; height: 38px; font: 500 14px -apple-system, BlinkMacSystemFont, sans-serif; color: #fff; background: var(--violet); border: 0; border-radius: 6px; cursor: pointer; transition: opacity .12s; }
+  button:hover { opacity: .88; }
+  button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .error { color: var(--fault); font-size: 13px; margin-top: 12px; display: none; }
+  .error.show { display: block; }
+  .foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--graphite); }
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <div class="brand"><img src="/icons/icon-192.png" alt="">Auto DM</div>
+  <h1>Sign in</h1>
+  <p>Enter your dashboard password.</p>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <input type="hidden" name="next" id="next" value="">
+  <button type="submit">Sign in</button>
+  <div class="error" id="error" role="alert">That password isn't right.</div>
+  <p class="foot">Forgot it? It's DASHBOARD_PASSWORD, under Variables where your server runs (Railway).</p>
+</form>
+<script>
+  if (new URLSearchParams(location.search).get('next') === 'phone') document.getElementById('next').value = 'phone';
+  if (new URLSearchParams(location.search).has('error')) document.getElementById('error').classList.add('show');
+</script>
+</body>
+</html>

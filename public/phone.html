@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UGC Ledger</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UGC Ledger">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F3F5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0B0D">
+<style>
+  :root { color-scheme: light dark; --desk: light-dark(#F2F3F5, #0A0B0D); --sheet: light-dark(#FFF, #131418); --ink: light-dark(#1B1C20, #EEF0F3); --soft: light-dark(#5F636D, #9A9FA9);
+    --rule: light-dark(#E4E6EA, #22242A); --violet: light-dark(#5E6AD2, #7480F2); --good: light-dark(#23794A, #5CC08A); --ochre: light-dark(#8F5B0E, #E0AE55); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--desk); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+    padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px); max-width: 560px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  header span, .s { color: var(--soft); font-size: 13px; } h2 { font-size: 15px; font-weight: 600; margin: 28px 0 8px; }
+  .owed { margin-top: 20px; } .owed b { display: block; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; } .owed .s { font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); } .two b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .list { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; } .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 10px 14px; color: inherit; text-decoration: none; }
+  .row + .row { border-top: 1px solid var(--rule); } .row > div:first-child { min-width: 0; } .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .n { text-align: right; white-space: nowrap; font-weight: 600; } .n .s { font-weight: 400; } .gain { color: var(--good); }
+  a.row:active { background: var(--desk); } a.row:focus-visible, button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .warn { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--ochre); border-radius: 10px; color: var(--ochre); font-weight: 500; }
+  .empty { margin-top: 48px; color: var(--soft); } button { margin-top: 28px; width: 100%; height: 44px; font: 500 15px -apple-system, sans-serif; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+</style>
+</head>
+<body>
+<main id="app"><p class="empty">Loading…</p></main>
+<script>
+  const app = document.getElementById('app');
+  const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
+  const compact = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(Math.round(n));
+  const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  const ago = s => { const m = Math.max(0, Math.round((Date.now() - Date.parse(s)) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+  const row = (url, title, sub, right, rightSub, cls) => {
+    const ok = /^https?:\/\//i.test(url || ''), n = el(ok ? 'a' : 'div', 'row', el('div', '', el('div', 't', title), el('div', 's', sub)), el('div', 'n', el('div', cls || '', right), el('div', 's', rightSub)));
+    if (ok) { n.href = url; n.target = '_blank'; n.rel = 'noopener'; }
+    return n;
+  };
+  function draw(d) {
+    if (!d) { app.replaceChildren(el('h1', '', 'UGC Ledger'), el('p', 'empty', 'Nothing here yet. Open UGC Ledger on your Mac with Phone view on in Settings, and your numbers show up here.')); return; }
+    const money = n => d.cur + Number(n || 0).toLocaleString(undefined, n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
+    const out = [el('header', '', el('h1', '', 'UGC Ledger'), el('span', '', `Updated ${ago(d.at)}`))];
+    for (const p of d.problems || []) out.push(el('div', 'warn', p));
+    out.push(el('div', 'owed', el('span', 's', 'Owed to you'), el('b', '', money(d.owed)), el('span', 's', d.due ? `Next payday ${day(d.due.date)} from ${d.due.name}` : d.owed ? 'Earned but not paid yet' : "You're all paid up")));
+    const diff = d.prev7 ? Math.round((d.views7 - d.prev7) / d.prev7 * 100) : null;
+    out.push(el('div', 'two', el('div', '', el('span', 's', 'Views, 7 days'), el('b', '', compact(d.views7)), el('span', 's', diff == null ? `${d.videos7} posted` : `${diff >= 0 ? '+' : '−'}${Math.abs(diff)}% on the week before`)),
+      el('div', '', el('span', 's', `Earned in ${d.month}`), el('b', '', money(d.earned)), el('span', 's', `${d.videos7} posted this week`))));
+    const list = (name, rows) => { if (rows.length) out.push(el('h2', '', name), el('div', 'list', ...rows)); };
+    list('Close to a bonus', (d.close || []).map(x => row(x.url, x.title, `${Math.ceil(x.at - x.views).toLocaleString()} views to ${compact(x.at)}`, `+${money(x.gain)}`, `${compact(x.views)} now`, 'gain')));
+    list('Campaigns', (d.campaigns || []).map(c => row('', c.name, `${c.posts} videos · ${compact(c.views)} views`, money(c.owed), 'owed')));
+    list('Latest videos', (d.recent || []).map(p => row(p.url, p.title, day(p.date), compact(p.views), p.earned ? money(p.earned) : 'views')));
+    const b = el('button', '', 'Refresh'); b.onclick = load; out.push(b);
+    app.replaceChildren(...out);
+  }
+  async function load() {
+    try {
+      const r = await fetch('/api/ledger/phone', { cache: 'no-store' });
+      if (r.status === 401) { location.href = '/login?next=phone'; return; }
+      if (!r.ok) throw new Error(r.status);
+      draw(await r.json());
+    } catch { const b = el('button', '', 'Try again'); b.onclick = load; app.replaceChildren(el('h1', '', 'UGC Ledger'), el('p', 'empty', "Couldn't load your numbers. Check your connection."), b); }
+  }
+  load();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
